@@ -1,8 +1,3 @@
-"""
-Projekt 1: Personlig citatbank
-Ett menybaserat program för att hantera citat med filhantering.
-"""
-
 import random
 
 # === FILHANTERING ===
@@ -36,13 +31,11 @@ def lagg_till_citat(citatlista):
     citat = input("Skriv citatet: ")
     forfattare = input("Skriv författare: ")
 
-    if citat.strip() == "" or forfattare.strip() == "":
-        print("Citat eller författare kan inte vara tomt.")
+    if not citat or not forfattare:
+        print("Får inte vara tomt!")
         return False
 
-    nytt_citat = f"\"{citat}\" - {forfattare}"
-    citatlista.append(nytt_citat)
-    print("Citat tillagt!")
+    citatlista.append(f"\"{citat}\" - {forfattare}")
     return True
 
 
@@ -51,9 +44,56 @@ def slumpa_citat(citatlista):
         print("Inga citat att visa.")
         return
 
-    citat = random.choice(citatlista)
-    print("\nSlumpmässigt citat:")
-    print(citat.strip())
+    print(random.choice(citatlista).strip())
+
+
+def ta_bort_citat(citatlista):
+    visa_alla_citat(citatlista)
+    try:
+        index = int(input("Vilket nummer vill du ta bort? ")) - 1
+        borttaget = citatlista.pop(index)
+        print(f"Tog bort: {borttaget.strip()}")
+        return True
+    except:
+        print("Fel val.")
+        return False
+
+
+def redigera_citat(citatlista):
+    visa_alla_citat(citatlista)
+    try:
+        index = int(input("Vilket nummer vill du redigera? ")) - 1
+        nytt = input("Skriv nytt citat: ")
+        citatlista[index] = nytt
+        print("Uppdaterat!")
+        return True
+    except:
+        print("Fel val.")
+        return False
+
+
+def sok_citat(citatlista):
+    sok = input("Sök efter: ").lower()
+    resultat = [c for c in citatlista if sok in c.lower()]
+
+    if not resultat:
+        print("Inga träffar.")
+    else:
+        for c in resultat:
+            print(c.strip())
+
+
+def statistik(citatlista):
+    if not citatlista:
+        print("Ingen data.")
+        return
+
+    langsta = max(citatlista, key=len)
+    kortaste = min(citatlista, key=len)
+
+    print(f"Antal citat: {len(citatlista)}")
+    print(f"Längsta: {langsta.strip()}")
+    print(f"Kortaste: {kortaste.strip()}")
 
 
 # === HUVUDPROGRAM ===
@@ -65,9 +105,13 @@ def huvudprogram():
     while True:
         print("\n--- CITATBANK ---")
         print("1. Visa alla citat")
-        print("2. Lägg till nytt citat")
-        print("3. Visa slumpmässigt citat")
-        print("4. Avsluta")
+        print("2. Lägg till citat")
+        print("3. Slumpa citat")
+        print("4. Ta bort citat")
+        print("5. Redigera citat")
+        print("6. Sök citat")
+        print("7. Statistik")
+        print("8. Avsluta")
 
         val = input("Välj: ")
 
@@ -82,13 +126,26 @@ def huvudprogram():
             slumpa_citat(citatlista)
 
         elif val == "4":
-            print("Programmet avslutas.")
+            if ta_bort_citat(citatlista):
+                spara_citat_till_fil(citatlista, filnamn)
+
+        elif val == "5":
+            if redigera_citat(citatlista):
+                spara_citat_till_fil(citatlista, filnamn)
+
+        elif val == "6":
+            sok_citat(citatlista)
+
+        elif val == "7":
+            statistik(citatlista)
+
+        elif val == "8":
+            print("Hejdå!")
             break
 
         else:
-            print("Ogiltigt val, försök igen.")
+            print("Fel val.")
 
 
-# Starta programmet
 if __name__ == "__main__":
     huvudprogram()
